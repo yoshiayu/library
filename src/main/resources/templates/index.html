@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>図書館アプリ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="/">学内図書館</a>
+            <div class="navbar-nav ms-auto">
+                <span sec:authorize="isAuthenticated()" class="nav-item nav-link text-light">
+                    ようこそ <span sec:authentication="name">User</span> さん
+                </span>
+                <a sec:authorize="isAuthenticated()" class="nav-link" href="/mypage">マイページ</a>
+                <a sec:authorize="hasRole('ADMIN')" class="nav-link" href="/admin/loans">管理者メニュー</a>
+                <a sec:authorize="!isAuthenticated()" class="nav-link" href="/login">ログイン</a>
+                <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="d-inline">
+                    <button class="btn btn-outline-light btn-sm ms-2">ログアウト</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card mb-4">
+            <div class="card-body">
+                <form action="/" method="get" class="d-flex">
+                    <input type="text" name="query" class="form-control me-2" placeholder="タイトルまたは著者名で検索" th:value="${query}">
+                    <button type="submit" class="btn btn-primary">検索</button>
+                </form>
+            </div>
+        </div>
+
+        <h3>蔵書一覧</h3>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>タイトル</th>
+                    <th>著者</th>
+                    <th>状態</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="book : ${books}">
+                    <td th:text="${book.title}">タイトル</td>
+                    <td th:text="${book.author}">著者</td>
+                    <td>
+                        <span th:if="${book.status == 'AVAILABLE'}" class="badge bg-success">貸出可</span>
+                        <span th:if="${book.status == 'LOANED'}" class="badge bg-secondary">貸出中</span>
+                    </td>
+                    <td>
+                        <a th:href="@{/book/{id}(id=${book.id})}" class="btn btn-sm btn-info text-white">詳細</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
